@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MFI Mishu — AI Custom Mobile Apps & Web Platforms</title>
+  <meta name="description" content="From interactive Figma prototypes to production-ready interfaces across Web, iOS, Android, and macOS — built for clarity, speed, and real-world scale." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#1877F2',
+              indigo: '#5d4ff7',
+            }
+          },
+          boxShadow: {
+            glow: '0 0 28px -4px rgba(24, 119, 242, 0.55), 0 0 12px -2px rgba(93, 79, 247, 0.45)',
+            'glow-sm': '0 0 18px -4px rgba(24, 119, 242, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base safety against horizontal overflow */
+    html, body {
+      overflow-x: hidden;
+    }
+
+    /* Subtle glassmorphism surface */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Floating layered device mockup animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+    }
+    .float-device {
+      animation: floatSlow 6s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .float-device:hover {
+      animation-play-state: paused;
+      transform: translateY(-12px) scale(1.03) rotate(0deg) !important;
+      z-index: 30;
+    }
+
+    /* Scroll-reveal utility */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(24, 119, 242, 0.6);
+    }
+
+    /* Modal fade/scale */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Galaxy Orbit Ring Animation */
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinReverse {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .orbit-ring {
+      animation: orbitSpin 28s linear infinite;
+    }
+    .orbit-ring-slow {
+      animation: orbitSpinReverse 38s linear infinite;
+    }
+    .orbit-item-counter {
+      animation: orbitSpinReverse 28s linear infinite;
+    }
+    .orbit-item-counter-slow {
+      animation: orbitSpin 38s linear infinite;
+    }
+    .orbit-stage:hover .orbit-ring,
+    .orbit-stage:hover .orbit-ring-slow,
+    .orbit-stage:hover .orbit-item-counter,
+    .orbit-stage:hover .orbit-item-counter-slow {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-300 selection:bg-brand-blue/25 selection:text-brand-blue">
+
+  <!-- Ambient Background Gradients -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-[34rem] h-[34rem] rounded-full bg-brand-blue/15 dark:bg-brand-blue/20 blur-[120px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-brand-indigo/15 dark:bg-brand-indigo/20 blur-[120px]"></div>
+    <div class="absolute -bottom-40 left-1/3 w-[32rem] h-[32rem] rounded-full bg-brand-blue/10 dark:bg-brand-blue/15 blur-[120px]"></div>
+  </div>
+
+  <!-- Top Banner Disclaimer -->
+  <div class="w-full bg-gradient-to-r from-[#1877F2] via-[#3b63f5] to-[#5d4ff7] text-white text-xs sm:text-sm py-2.5 px-4 text-center font-medium shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+      <i class="fa-solid fa-circle-info text-white/90"></i>
+      <span>Interactive Frontend Demo (GitHub Pages Static Host) — Production backend/APIs &amp; native store deployments are wired server-side per client spec.</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 w-full glass-card border-x-0 border-t-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1877F2] to-[#5d4ff7] flex items-center justify-center shadow-glow text-white font-display font-bold text-xl tracking-tight group-hover:scale-105 transition-transform">
+          M
+        </div>
+        <div class="leading-tight">
+          <div id="nav-brand-name" class="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">MFI Mishu</div>
+          <div id="nav-brand-tagline" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">AI Custom Mobile Apps &amp; Web Platforms</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#top" class="hover:text-brand-blue dark:hover:text-white transition-colors">Home</a>
+        <a href="#showcase" class="hover:text-brand-blue dark:hover:text-white transition-colors">10 App Models</a>
+        <a href="#workflow" class="hover:text-brand-blue dark:hover:text-white transition-colors">AI &amp; Design Process</a>
+        <a href="#contact" class="hover:text-brand-blue dark:hover:text-white transition-colors">Contact Me</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Dark / Light Toggle -->
+        <button id="theme-toggle" type="button" aria-label="Toggle dark and light theme" class="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all active:scale-95">
+          <i id="theme-icon" class="fa-solid fa-sun text-base"></i>
+        </button>
+
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#1877F2] to-[#5d4ff7] text-white text-sm font-semibold shadow-glow-sm hover:opacity-95 transition-opacity active:scale-95">
+          <span>Start a Project</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="md:hidden w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-700 dark:text-slate-200">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4 pt-2 border-t border-slate-200/60 dark:border-white/10 space-y-2">
+      <a href="#top" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-200/50 dark:hover:bg-white/5">Home</a>
+      <a href="#showcase" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-200/50 dark:hover:bg-white/5">10 App Models</a>
+      <a href="#workflow" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-200/50 dark:hover:bg-white/5">AI &amp; Design Process</a>
+      <a href="#contact" class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-200/50 dark:hover:bg-white/5">Contact Me</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left reveal">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-xs font-semibold text-brand-blue dark:text-blue-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Available for Custom Builds &amp; Product Sprints
+          </div>
+
+          <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.12] tracking-tight text-slate-900 dark:text-white">
+            I Design &amp; Build <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#1877F2] to-[#5d4ff7]">AI Custom Mobile Apps</span> &amp; Web Platforms
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+            From interactive Figma prototypes to production-ready interfaces across Web, iOS, Android, and macOS — built for clarity, speed, and real-world scale.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a href="#showcase" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#1877F2] to-[#5d4ff7] text-white font-semibold shadow-glow hover:opacity-95 transition-all active:scale-95">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>Explore 10 App Models</span>
+            </a>
+            <a href="#contact" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl glass-card font-semibold text-slate-800 dark:text-slate-100 hover:border-brand-blue/60 transition-all active:scale-95">
+              <i class="fa-regular fa-paper-plane text-brand-blue"></i>
+              <span>Start a Project</span>
+            </a>
+          </div>
+
+          <!-- Platform Strip -->
+          <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-globe text-brand-blue"></i> Web Apps</span>
+            <span class="inline-flex items-center gap-1.5"><i class="fa-brands fa-apple text-slate-700 dark:text-slate-200"></i> iOS &amp; macOS</span>
+            <span class="inline-flex items-center gap-1.5"><i class="fa-brands fa-android text-emerald-500"></i> Android</span>
+            <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-brand-indigo"></i> Practical AI Workflows</span>
+          </div>
+        </div>
+
+        <!-- Right Interactive Layered Device Mockup Visual -->
+        <div class="lg:col-span-6 reveal space-y-6">
+          <!-- 1. Top Corner: Galaxy Orbit Ring with Center Profile Image & 7 App Building Tools -->
+          <div class="orbit-stage relative w-full max-w-[270px] sm:max-w-[300px] aspect-square mx-auto lg:ml-auto lg:mr-4 flex items-center justify-center select-none">
+            <!-- Outer Orbit Path -->
+            <div class="absolute inset-3 rounded-full border border-dashed border-brand-blue/35 dark:border-brand-blue/40"></div>
+            <!-- Inner Orbit Path -->
+            <div class="absolute inset-12 sm:inset-14 rounded-full border border-brand-indigo/30 dark:border-brand-indigo/40"></div>
+
+            <!-- CENTER PROFILE IMAGE (এখানে আপনার ইমেজ লিংক বা ফাইলের নাম বসান) -->
+            <div class="relative z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1 bg-gradient-to-br from-[#1877F2] via-[#5d4ff7] to-cyan-400 shadow-glow">
+              <div class="w-full h-full rounded-full overflow-hidden bg-slate-900">
+                <!-- YOUR_PROFILE_IMG: নিচের src এ আপনার ইমেজ ফাইলের নাম (যেমন: profile.jpg) বা লিংক বসান -->
+                <img
+                  id="owner-profile-img"
+                  src="https://placehold.co/400x400/0f172a/ffffff?text=Your+Photo"
+                  alt="MFI Mishu Profile"
+                  class="w-full h-full object-cover"
+                  onerror="this.onerror=null;this.src='https://placehold.co/400x400/1877F2/ffffff?text=MFI+Mishu';"
+                />
+              </div>
+              <span class="absolute bottom-0 right-0 px-1.5 py-0.5 rounded-full text-[8px] font-bold bg-emerald-500 text-white shadow-md">LIVE</span>
+            </div>
+
+            <!-- Outer Ring: 4 Tool Logos (React, Android, AI, Figma) -->
+            <div class="orbit-ring absolute inset-3 rounded-full">
+              <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+                <div class="orbit-item-counter w-9 h-9 rounded-xl glass-card shadow-lg flex items-center justify-center text-sky-400 text-lg border border-sky-400/40" title="React">
+                  <i class="fa-brands fa-react"></i>
+                </div>
+              </div>
+              <div class="absolute top-1/2 -right-4 -translate-y-1/2">
+                <div class="orbit-item-counter w-9 h-9 rounded-xl glass-card shadow-lg flex items-center justify-center text-emerald-400 text-lg border border-emerald-400/40" title="Android Studio">
+                  <i class="fa-brands fa-android"></i>
+                </div>
+              </div>
+              <div class="absolute -bottom-4 left-1/2 -translate-x-1/2">
+                <div class="orbit-item-counter w-9 h-9 rounded-xl glass-card shadow-lg flex items-center justify-center text-violet-400 text-lg border border-violet-400/40" title="AI Automation">
+                  <i class="fa-solid fa-robot"></i>
+                </div>
+              </div>
+              <div class="absolute top-1/2 -left-4 -translate-y-1/2">
+                <div class="orbit-item-counter w-9 h-9 rounded-xl glass-card shadow-lg flex items-center justify-center text-pink-400 text-lg border border-pink-400/40" title="Figma UI/UX">
+                  <i class="fa-brands fa-figma"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inner Ring: 3 Tool Logos (JavaScript, Apple/iOS, Node.js) -->
+            <div class="orbit-ring-slow absolute inset-12 sm:inset-14 rounded-full">
+              <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                <div class="orbit-item-counter-slow w-8 h-8 rounded-lg glass-card shadow-md flex items-center justify-center text-amber-400 text-base border border-amber-400/40" title="JavaScript">
+                  <i class="fa-brands fa-js"></i>
+                </div>
+              </div>
+              <div class="absolute bottom-2 -right-2">
+                <div class="orbit-item-counter-slow w-8 h-8 rounded-lg glass-card shadow-md flex items-center justify-center text-slate-200 text-base border border-slate-400/40" title="iOS & macOS">
+                  <i class="fa-brands fa-apple"></i>
+                </div>
+              </div>
+              <div class="absolute bottom-2 -left-2">
+                <div class="orbit-item-counter-slow w-8 h-8 rounded-lg glass-card shadow-md flex items-center justify-center text-green-400 text-base border border-green-400/40" title="Node.js">
+                  <i class="fa-brands fa-node-js"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Below Orbit: Floating Layered Device & Tech Cards (No human/girl photos) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <!-- Web App Floating Card -->
+            <div class="float-device glass-card rounded-2xl p-3.5 text-center border border-brand-blue/30 shadow-glow-sm" style="--rot:-2deg; animation-delay:0s;">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-brand-blue/15 text-brand-blue flex items-center justify-center text-lg mb-2">
+                <i class="fa-solid fa-globe"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">Web Apps</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">React &amp; JS</div>
+            </div>
+
+            <!-- iOS Floating Card -->
+            <div class="float-device glass-card rounded-2xl p-3.5 text-center border border-slate-400/30 shadow-glow-sm" style="--rot:2deg; animation-delay:0.8s;">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-slate-500/15 text-slate-800 dark:text-slate-100 flex items-center justify-center text-lg mb-2">
+                <i class="fa-brands fa-apple"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">iOS Apps</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">SwiftUI Ready</div>
+            </div>
+
+            <!-- Android Floating Card -->
+            <div class="float-device glass-card rounded-2xl p-3.5 text-center border border-emerald-500/30 shadow-glow-sm" style="--rot:-1.5deg; animation-delay:1.6s;">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg mb-2">
+                <i class="fa-brands fa-android"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">Android</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Kotlin / Studio</div>
+            </div>
+
+            <!-- macOS & AI Floating Card -->
+            <div class="float-device glass-card rounded-2xl p-3.5 text-center border border-brand-indigo/30 shadow-glow-sm" style="--rot:1.5deg; animation-delay:2.4s;">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-brand-indigo/15 text-brand-indigo flex items-center justify-center text-lg mb-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">macOS &amp; AI</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Smart Agents</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10-App Showcase Grid Section -->
+    <section id="showcase" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-card text-xs font-semibold text-brand-blue mb-3">
+          <i class="fa-solid fa-cubes"></i> Interactive App Library
+        </div>
+        <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white">
+          Explore 10 Custom App Models
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3">
+          Filter by platform to preview responsive interfaces built with AI workflows, React, JavaScript, and modern mobile architecture.
+        </p>
+      </div>
+
+      <!-- Platform Filters -->
+      <div id="filter-bar" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10 reveal">
+        <button data-filter="All" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#1877F2] to-[#5d4ff7] text-white shadow-glow-sm transition-all">All</button>
+        <button data-filter="Web" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all">Web</button>
+        <button data-filter="Android" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all">Android</button>
+        <button data-filter="iOS" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all">iOS</button>
+        <button data-filter="macOS" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all">macOS</button>
+        <button data-filter="AI" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all">AI</button>
+      </div>
+
+      <!-- Grid Container -->
+      <div id="apps-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal"></div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section id="workflow" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid md:grid-cols-3 gap-6 reveal">
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-brand-blue/15 text-brand-blue flex items-center justify-center text-lg">
+            <i class="fa-brands fa-figma"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">1. UI/UX Prototype</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Clean Figma wireframes and clickable prototypes aligned with real user flows before code begins.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-brand-indigo/15 text-brand-indigo flex items-center justify-center text-lg">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">2. AI &amp; App Engineering</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Responsive Web, iOS, Android, and macOS builds powered by React, JavaScript, and practical AI integrations.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-rocket"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">3. Production Delivery</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Fast handoff, clean documentation, and reliable deployment ready for real-world traffic.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 border border-brand-blue/20 reveal">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white">Start a Project</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3">
+            Reach out directly via WhatsApp, Telegram, or Email to discuss your custom app or web platform.
+          </p>
+        </div>
+
+        <!-- Direct Quick Contact Cards (Big Icons, No Phone Number) -->
+        <div class="grid sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto">
+          <a id="contact-whatsapp" href="https://wa.me/8801350201421" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:border-emerald-500/60 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <div class="font-display font-bold text-base text-slate-900 dark:text-white">WhatsApp</div>
+            <div class="text-xs text-emerald-500 font-medium">Chat on WhatsApp</div>
+          </a>
+
+          <a id="contact-telegram" href="https://t.me/Mfimishu0" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:border-sky-500/60 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+              <i class="fa-brands fa-telegram"></i>
+            </div>
+            <div class="font-display font-bold text-base text-slate-900 dark:text-white">Telegram</div>
+            <div class="text-xs text-sky-500 font-medium">@Mfimishu0</div>
+          </a>
+
+          <a id="contact-email" href="mailto:mishuislam0135@gmail.com" class="glass-card rounded-2xl p-6 flex flex-col items-center text-center gap-3 hover:border-rose-500/60 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div class="font-display font-bold text-base text-slate-900 dark:text-white">Gmail</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 break-all">mishuislam0135@gmail.com</div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple Footer -->
+  <footer class="border-t border-slate-200/70 dark:border-white/10 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-4 flex-wrap justify-center">
+        <a href="#top" class="hover:text-brand-blue transition-colors">Home</a>
+        <a href="#showcase" class="hover:text-brand-blue transition-colors">10 App Models</a>
+        <a href="#workflow" class="hover:text-brand-blue transition-colors">Process</a>
+        <a href="#contact" class="hover:text-brand-blue transition-colors">Contact Me</a>
+      </div>
+      <div class="flex items-center gap-3 text-lg">
+        <a href="https://wa.me/8801350201421" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="hover:text-emerald-500 transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="https://t.me/Mfimishu0" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="hover:text-sky-500 transition-colors"><i class="fa-brands fa-telegram"></i></a>
+        <a href="mailto:mishuislam0135@gmail.com" aria-label="Gmail" class="hover:text-rose-500 transition-colors"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+      <div class="text-xs">&copy; <span id="year"></span> MFI Mishu. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- App Preview Modal -->
+  <div id="app-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="modal-panel relative w-full max-w-2xl glass-card rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+      <button id="modal-close" type="button" aria-label="Close modal" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-900/70 text-white flex items-center justify-center hover:bg-brand-blue transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="aspect-video w-full bg-slate-900 overflow-hidden">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <h3 id="modal-title" class="font-display font-bold text-xl text-slate-900 dark:text-white"></h3>
+          <span id="modal-platform" class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-blue/15 text-brand-blue"></span>
+        </div>
+        <p id="modal-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+        <div class="pt-2 flex justify-end">
+          <a href="#contact" id="modal-cta" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#1877F2] to-[#5d4ff7] text-white text-sm font-semibold shadow-glow-sm">
+            <span>Request This Model</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Config & Scripts -->
+  <script>
+    const APP_SHOWCASE_CONFIG = {
+      brandName: "MFI Mishu",
+      tagline: "AI Custom Mobile Apps & Web Platforms",
+      email: "mishuislam0135@gmail.com",
+      telegramUrl: "https://t.me/Mfimishu0",
+      whatsappUrl: "https://wa.me/8801350201421",
+      portfolioReturnUrl: "REPLACE_WITH_MAIN_PORTFOLIO_URL"
+    };
+
+    const APP_MODELS = [
+      {
+        id: "pulse-ai-crm",
+        title: "Pulse AI CRM",
+        platforms: ["Web", "AI"],
+        desc: "Smart customer pipeline with automated lead scoring, AI reply drafts, and live analytics.",
+        tags: ["React", "AI Agents", "Tailwind"],
+        image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "nova-wallet-ios",
+        title: "Nova Wallet Pro",
+        platforms: ["iOS", "Web"],
+        desc: "Clean multi-currency wallet interface with instant spending insights and card controls.",
+        tags: ["SwiftUI", "FinTech", "REST API"],
+        image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "droid-task-ai",
+        title: "TaskFlow Android",
+        platforms: ["Android", "AI"],
+        desc: "Offline-first Android planner with voice-to-task AI capture and smart reminders.",
+        tags: ["Kotlin", "Android Studio", "AI"],
+        image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "studio-desk-mac",
+        title: "StudioDesk macOS",
+        platforms: ["macOS", "Web"],
+        desc: "Focused desktop workspace for managing client sprints, invoices, and code snippets.",
+        tags: ["macOS", "JavaScript", "Electron"],
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "shopgrid-commerce",
+        title: "ShopGrid Storefront",
+        platforms: ["Web", "Android", "iOS"],
+        desc: "High-speed e-commerce storefront with dynamic cart, instant search, and mobile checkout.",
+        tags: ["React", "Mobile UI", "Stripe Ready"],
+        image: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "prompt-studio-ai",
+        title: "PromptLab Studio",
+        platforms: ["Web", "AI", "macOS"],
+        desc: "Visual prompt testing and workflow builder for teams integrating LLM APIs cleanly.",
+        tags: ["AI Workflow", "Node.js", "UI/UX"],
+        image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "medtrack-mobile",
+        title: "MedTrack Care",
+        platforms: ["iOS", "Android"],
+        desc: "Appointment scheduling, digital prescriptions, and clean patient timeline mobile app.",
+        tags: ["iOS", "Android", "Clean UI"],
+        image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "codeforge-ide",
+        title: "CodeForge Cloud",
+        platforms: ["Web", "macOS"],
+        desc: "Browser-based lightweight code previewer with instant responsive viewport switching.",
+        tags: ["JavaScript", "Web App", "DevTools"],
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "voice-notes-ai",
+        title: "EchoNote AI",
+        platforms: ["iOS", "Android", "AI"],
+        desc: "Instant voice recorder that summarizes meetings into clean bullet points and action items.",
+        tags: ["AI Audio", "Mobile", "Cloud Sync"],
+        image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "metric-pulse-web",
+        title: "MetricPulse BI",
+        platforms: ["Web", "macOS"],
+        desc: "Real-time SaaS analytics dashboard with clean KPI cards and exportable reports.",
+        tags: ["Dashboard", "React", "Analytics"],
+        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80"
+      }
+    ];
+
+    function renderApps(filter = "All") {
+      const grid = document.getElementById("apps-grid");
+      if (!grid) return;
+      const items = filter === "All"
+        ? APP_MODELS
+        : APP_MODELS.filter(a => a.platforms.includes(filter));
+
+      grid.innerHTML = items.map(app => `
+        <article class="glass-card rounded-2xl overflow-hidden group hover:border-brand-blue/50 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+          <div class="aspect-video w-full bg-slate-900 overflow-hidden relative">
+            <img
+              src="${app.image}"
+              alt="${app.title}"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x506/0f172a/ffffff?text=${encodeURIComponent(app.title)}';"
+            />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              ${app.platforms.map(p => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-950/75 text-white backdrop-blur-sm border border-white/15">${p}</span>`).join("")}
+            </div>
+          </div>
+          <div class="p-5 flex flex-col flex-1">
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">${app.title}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed flex-1">${app.desc}</p>
+            <div class="flex flex-wrap gap-1.5 mt-4">
+              ${app.tags.map(t => `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-medium bg-brand-blue/10 text-brand-blue dark:text-blue-400">${t}</span>`).join("")}
+            </div>
+            <button type="button" data-open-id="${app.id}" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white/10 hover:bg-brand-blue dark:hover:bg-brand-blue text-white text-xs sm:text-sm font-semibold transition-colors">
+              Preview Model
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-open-id]").forEach(btn => {
+        btn.addEventListener("click", () => openModal(btn.getAttribute("data-open-id")));
+      });
+    }
+
+    function openModal(id) {
+      const app = APP_MODELS.find(a => a.id === id);
+      const modal = document.getElementById("app-modal");
+      if (!app || !modal) return;
+      document.getElementById("modal-img").src = app.image;
+      document.getElementById("modal-img").alt = app.title;
+      document.getElementById("modal-title").textContent = app.title;
+      document.getElementById("modal-platform").textContent = app.platforms.join(" • ");
+      document.getElementById("modal-desc").textContent = app.desc;
+      document.getElementById("modal-tags").innerHTML = app.tags
+        .map(t => `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-blue/10 text-brand-blue dark:text-blue-400">${t}</span>`)
+        .join("");
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("app-modal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function initTheme() {
+      const toggle = document.getElementById("theme-toggle");
+      const icon = document.getElementById("theme-icon");
+      const root = document.documentElement;
+      const syncIcon = () => {
+        icon.className = root.classList.contains("dark") ? "fa-solid fa-sun text-base" : "fa-solid fa-moon text-base";
+      };
+      syncIcon();
+      toggle?.addEventListener("click", () => {
+        root.classList.toggle("dark");
+        syncIcon();
+      });
+    }
+
+    function initFilters() {
+      const buttons = document.querySelectorAll(".filter-btn");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => {
+            b.className = "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-card text-slate-700 dark:text-slate-200 hover:border-brand-blue/50 transition-all";
+          });
+          btn.className = "filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#1877F2] to-[#5d4ff7] text-white shadow-glow-sm transition-all";
+          renderApps(btn.getAttribute("data-filter"));
+        });
+      });
+    }
+
+    function initReveal() {
+      const els = document.querySelectorAll(".reveal");
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(el => io.observe(el));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("year").textContent = new Date().getFullYear();
+      document.getElementById("nav-brand-name").textContent = APP_SHOWCASE_CONFIG.brandName;
+      document.getElementById("nav-brand-tagline").textContent = APP_SHOWCASE_CONFIG.tagline;
+      document.getElementById("contact-whatsapp").href = APP_SHOWCASE_CONFIG.whatsappUrl;
+      document.getElementById("contact-telegram").href = APP_SHOWCASE_CONFIG.telegramUrl;
+      document.getElementById("contact-email").href = `mailto:${APP_SHOWCASE_CONFIG.email}`;
+
+      document.getElementById("mobile-menu-btn")?.addEventListener("click", () => {
+        document.getElementById("mobile-menu")?.classList.toggle("hidden");
+      });
+
+      document.getElementById("modal-close")?.addEventListener("click", closeModal);
+      document.getElementById("modal-cta")?.addEventListener("click", closeModal);
+      document.getElementById("app-modal")?.addEventListener("click", (e) => {
+        if (e.target.id === "app-modal") closeModal();
+      });
+
+      initTheme();
+      initFilters();
+      renderApps("All");
+      initReveal();
+    });
+  </script>
+</body>
+</html>
